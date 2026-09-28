@@ -1,0 +1,50 @@
+# Study design for the 29 June 2020 ban wave.
+# Weeks are Monday-anchored; the ban date is itself a Monday, so week 0 = 29 Jun - 5 Jul 2020.
+
+[design]
+ban_date = "2020-06-29"
+pre_weeks = 16          # 9 Mar 2020 onward (COVID onset is common to both groups)
+post_weeks = 16         # ends 18 Oct 2020, before the US election
+reference_week = -1     # omitted event-study period
+
+# Seed list of banned communities. Reddit banned ~2,000 subreddits that day, most of
+# them inactive; these are the large, widely reported ones. Verify against the
+# archived announcement before a final run and extend as needed.
+[banned]
+primary = [
+  "GenderCritical",
+  "ConsumeProduct",
+  "soyboys",
+  "DarkHumorAndMemes",
+  "imgoingtohellforthis2",
+  "HateCrimeHoaxes",
+  "CCJ2",
+  "TheNewRight",
+]
+# Special cases, included in the main specification and dropped in robustness:
+# The_Donald was quarantined in June 2019 and restricted in Feb 2020 (anticipation,
+# pre-ban exodus to an off-platform site); ChapoTrapHouse was banned for
+# violence/harassment rather than identity-based hate.
+special = ["The_Donald", "ChapoTrapHouse"]
+
+[cohort]
+min_pre_comments_banned = 3     # min comments in banned subs (pre window) to count as treated
+min_pre_comments_outside = 5    # min comments outside banned subs (pre window) for treated and controls
+lexicon_holdout_frac = 0.2      # banned-sub authors used only to derive the lexicon, not analysed
+pool_sample_rate = 0.02         # hash-sampled share of never-banned-sub authors kept as control pool
+seed = 20200629
+
+[lexicon]
+top_k = 200
+min_count = 20
+prior_scale = 0.01              # Dirichlet prior = scale * background frequencies
+
+[matching]
+# Match on the first `match_weeks` of the pre-period and estimate on the rest. Matching on
+# the same weeks used for estimation selects controls whose pre-period outcomes were
+# high partly by chance; they then regress toward their mean after the ban, which biases
+# the DiD toward zero. Set to 0 to match on the whole pre-period.
+match_weeks = 8
+svd_components = 5 
+neighbors = 50
+caliper_quantile = 0.95         # drop pairs with distance above this quantile of best-match distances
